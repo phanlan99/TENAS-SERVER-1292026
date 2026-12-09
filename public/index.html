@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TE-NAS SERVER</title>
+  <link rel="icon" type="image/x-icon" href="img/fav.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <!-- Nạp sớm trong <head> để áp màu chủ đạo đã lưu TRƯỚC khi trang hiển thị (không bị nháy màu mặc định) -->
+  <script src="/js/theme.js"></script>
+</head>
+
+<body>
+
+  <button class="sidebar-toggle" id="sidebarToggle" aria-label="Mở menu">☰</button>
+  <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+  <!-- ============ SIDEBAR ============ -->
+  <!-- Nội dung bên trong (danh mục, danh mục con...) được render tự động
+       bởi main.js dựa trên cấu hình khai báo trong /js/data.js -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <img src="/img/logo.png" alt="TE-NAS SERVER Logo">
+      <div>
+        <div class="brand-name">TE-NAS SERVER</div>
+        <div class="brand-sub">DASHBOARD SERVER</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+      <!-- được main.js render tự động -->
+    </nav>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <div class="main">
+
+    <!-- ============ NỀN ĐỘNG CHO VÙNG MAIN ============ -->
+    <!-- Chỉ để trang trí, nằm dưới toàn bộ nội dung, không nhận click.
+         Gồm 3 lớp: dải màu aurora trôi chậm, lưới kỹ thuật chạy nhẹ,
+         và canvas mạng lưới IoT (do /js/background.js vẽ). -->
+    <div class="main-bg" id="mainBg" aria-hidden="true">
+      <div class="bg-aurora">
+        <span class="bg-blob blob-1"></span>
+        <span class="bg-blob blob-2"></span>
+        <span class="bg-blob blob-3"></span>
+      </div>
+      <div class="bg-grid"></div>
+      <canvas class="bg-canvas" id="bgCanvas"></canvas>
+      <div class="bg-vignette"></div>
+    </div>
+
+    <!-- ============ HEADER CỐ ĐỊNH ============ -->
+    <!-- Topbar + banner + content-header luôn dính trên đầu khi cuộn.
+         main.js thêm class "is-stuck" để thu gọn khi đã cuộn xuống. -->
+    <div class="sticky-head" id="stickyHead">
+      <header class="topbar">
+        <div class="topbar-title">
+          <h1>TE-NAS SERVER</h1>
+          <p>Cổng truy cập trung tâm cho hệ thống nhà máy</p>
+        </div>
+
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="searchInput" placeholder="Tìm theo tên, ví dụ: HeatPress…" autocomplete="off">
+          <button class="search-clear" id="searchClear" aria-label="Xoá tìm kiếm">✕</button>
+          <span class="search-kbd">/</span>
+        </div>
+
+        <div class="datetime-display">
+          <div class="date" id="currentDate"></div>
+          <div class="time" id="currentTime"></div>
+        </div>
+      </header>
+
+      <!-- Chữ chạy: chỉ cần sửa nội dung trong .hny-item,
+           main.js sẽ tự nhân bản để chạy liền mạch với tốc độ cố định. -->
+      <div class="hny-banner" id="hnyBanner">
+        <div class="hny-track">
+          <span class="hny-item">🌿 CHÀO MỪNG BẠN ĐẾN VỚI TE-NAS SERVER - CHÚC BẠN LÀM VIỆC MỘT NGÀY THẬT NĂNG SUẤT VÀ HIỆU QUẢ 🎆</span>
+        </div>
+      </div>
+
+      <section class="content-header">
+        <div>
+          <div class="page-title" id="pageTitle">💠 Tất cả hệ thống</div>
+          <div class="page-sub" id="pageSub">Toàn bộ dashboard, camera &amp; công cụ giám sát</div>
+        </div>
+
+        <div class="content-header-right">
+          <div class="view-toggle" id="viewToggle">
+            <span class="view-toggle-highlight" id="viewToggleHighlight"></span>
+            <button class="view-btn active" data-view="grid" type="button">
+              <span class="view-icon">🎛️</span><span class="view-label">Grid</span>
+            </button>
+            <button class="view-btn" data-view="list" type="button">
+              <span class="view-icon">📋</span><span class="view-label">List</span>
+            </button>
+          </div>
+
+          <!-- ============ CHỌN MÀU CHỦ ĐẠO (logic: /js/theme.js) ============ -->
+          <div class="theme-picker" id="themePicker">
+            <button class="theme-btn" id="themeBtn" type="button"
+                    aria-haspopup="dialog" aria-expanded="false" aria-controls="themePanel"
+                    title="Đổi màu chủ đạo">
+              <span class="theme-dot"></span>
+              <span class="theme-btn-label">Màu</span>
+              <span class="theme-lock" id="themeLockIcon" hidden>🔒</span>
+            </button>
+
+            <div class="theme-panel" id="themePanel" role="dialog" aria-label="Chọn màu chủ đạo">
+              <div class="theme-panel-head">
+                <div>
+                  <div class="theme-panel-title">🎨 Màu chủ đạo</div>
+                  <div class="theme-panel-sub">Chọn màu bạn thích, xem trước ngay, rồi khóa lại để dùng lâu dài.</div>
+                </div>
+                <div class="theme-head-actions">
+                  <button class="theme-close" id="themeTourReplay" type="button" aria-label="Xem hướng dẫn chọn màu" title="Xem hướng dẫn">❔</button>
+                  <button class="theme-close" id="themeClose" type="button" aria-label="Đóng">✕</button>
+                </div>
+              </div>
+
+              <div class="theme-locked" id="themeLocked" hidden>
+                <span>🔒 Màu đang được khóa</span>
+                <button type="button" class="theme-link-btn" id="themeUnlock">Mở khóa để chỉnh</button>
+              </div>
+
+              <div class="theme-body">
+                <div class="theme-section-label">Màu gợi ý</div>
+                <div class="theme-swatches" id="themeSwatches"><!-- theme.js render --></div>
+
+                <div class="theme-section-label">Tùy chỉnh</div>
+                <div class="theme-preview">
+                  <span class="theme-preview-chip" id="themeChip"></span>
+                  <input type="text" id="themeHex" maxlength="7" spellcheck="false" autocomplete="off" aria-label="Mã màu HEX">
+                  <label class="theme-native" title="Mở bảng màu đầy đủ">
+                    <span>🎯</span>
+                    <input type="color" id="themeNative" aria-label="Bảng màu đầy đủ">
+                  </label>
+                </div>
+
+                <label class="theme-slider">
+                  <span class="theme-slider-head"><span>Sắc màu</span><b id="themeHueVal"></b></span>
+                  <input type="range" id="themeHue" min="0" max="360" step="1">
+                </label>
+                <label class="theme-slider">
+                  <span class="theme-slider-head"><span>Độ đậm</span><b id="themeSatVal"></b></span>
+                  <input type="range" id="themeSat" min="0" max="100" step="1">
+                </label>
+                <label class="theme-slider">
+                  <span class="theme-slider-head"><span>Độ sáng</span><b id="themeLightVal"></b></span>
+                  <input type="range" id="themeLight" min="28" max="56" step="1">
+                </label>
+
+                <div class="theme-warning" id="themeWarning" hidden>
+                  ⚠️ Màu này khá sáng nên chữ trắng trên nút có thể khó đọc. Thử giảm độ sáng một chút.
+                </div>
+              </div>
+
+              <div class="theme-actions">
+                <button type="button" class="theme-btn-ghost" id="themeReset" title="Quay về màu xanh lá mặc định">Mặc định</button>
+                <button type="button" class="theme-btn-ghost" id="themeCancel">Hủy</button>
+                <button type="button" class="theme-btn-primary" id="themeApply">🔒 Áp dụng &amp; khóa</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="result-count" id="resultCount"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Các thẻ card được main.js render tự động từ /js/data.js,
+         kèm số thứ tự (01, 02, ...) tính tự động theo vị trí trong dữ liệu.
+         Class "list-view" trên #dashboardGrid do main.js thêm/bớt sẽ tự
+         chuyển layout của CHÍNH các card này sang dạng hàng ngang. -->
+    <div class="dashboard-grid" id="dashboardGrid"></div>
+
+    <div class="empty-state" id="emptyState" style="display:none;">
+      <div class="emoji">🔍</div>
+      <p>Không có mục nào trong danh mục này.</p>
+    </div>
+
+    <footer class="site-footer">&copy; 2026 TE-NAS SERVER. All rights reserved.</footer>
+  </div>
+
+  <script src="/js/data.js"></script>
+  <script src="/js/main.js"></script>
+  <script src="/js/background.js"></script>
+  <script src="/js/tour.js"></script>
+  <script src="/js/statuscam.js"></script>
+  <script src="/js/statuslink.js"></script>
+</body>
+
+</html>

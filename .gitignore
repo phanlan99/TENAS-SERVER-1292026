@@ -1,0 +1,15 @@
+# Thư viện cài bằng npm (cài lại bằng: npm install)
+node_modules/
+
+# Log
+npm-debug.log*
+*.log
+
+# Biến môi trường / thông tin bí mật
+.env
+.env.*
+
+# File hệ thống / editor
+.DS_Store
+Thumbs.db
+.vscode/
