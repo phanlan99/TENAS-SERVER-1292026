@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập - TE-NAS SERVER</title>
+  <link rel="icon" type="image/x-icon" href="/img/fav.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
+  <!-- Áp màu chủ đạo người dùng đã chọn (nếu có) -->
+  <script src="/js/theme.js"></script>
+</head>
+
+<body class="login-page">
+  <main class="login-card">
+    <div class="login-brand">
+      <img src="/img/logo.png" alt="TE-NAS SERVER Logo">
+      <div>
+        <div class="login-brand-name">TE-NAS SERVER</div>
+        <div class="login-brand-sub">DASHBOARD SERVER</div>
+      </div>
+    </div>
+
+    <h1 class="login-title">Đăng nhập</h1>
+    <p class="login-sub">Dùng mã nhân viên và mật khẩu được cấp để truy cập hệ thống.</p>
+
+    <form id="loginForm" novalidate>
+      <label class="acc-field">
+        <span>Mã nhân viên</span>
+        <input type="text" id="empCode" name="emp_code" autocomplete="username" maxlength="32" required autofocus>
+      </label>
+
+      <label class="acc-field">
+        <span>Mật khẩu</span>
+        <span class="pw-wrap">
+          <input type="password" id="password" name="password" autocomplete="current-password" required>
+          <button type="button" class="pw-toggle" id="pwToggle" aria-label="Hiện mật khẩu">Hiện</button>
+        </span>
+      </label>
+
+      <div class="login-error" id="loginError" role="alert" hidden></div>
+
+      <button type="submit" class="acc-btn acc-btn-primary login-submit" id="loginSubmit">Đăng nhập</button>
+    </form>
+
+    <p class="login-foot">Quên mật khẩu? Liên hệ admin để được đặt lại.</p>
+  </main>
+
+  <script src="/auth/login.js"></script>
+</body>
+
+</html>

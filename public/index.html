@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/auth.css">
   <!-- Nạp sớm trong <head> để áp màu chủ đạo đã lưu TRƯỚC khi trang hiển thị (không bị nháy màu mặc định) -->
   <script src="/js/theme.js"></script>
 </head>
@@ -188,6 +189,9 @@
     <footer class="site-footer">&copy; 2026 TE-NAS SERVER. All rights reserved.</footer>
   </div>
 
+  <!-- account.js phải nạp TRƯỚC các script gọi API: tự chuyển về /login khi hết phiên,
+       và gắn menu tài khoản (Quản lý người dùng, Nhật ký, Đổi mật khẩu...) vào topbar -->
+  <script src="/js/account.js"></script>
   <script src="/js/data.js"></script>
   <script src="/js/main.js"></script>
   <script src="/js/background.js"></script>

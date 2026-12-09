@@ -1,0 +1,258 @@
+/* =========================================================
+   ĐĂNG NHẬP + MENU TÀI KHOẢN + CÁC HỘP THOẠI QUẢN TRỊ
+   Dùng lại các biến màu trong style.css nên tự đổi theo màu chủ đạo.
+   ========================================================= */
+
+/* ---------- Nút & ô nhập dùng chung ---------- */
+.acc-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid #d5ddd9;
+  background: var(--bg-surface);
+  color: var(--ink-900);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+.acc-btn:hover:not(:disabled) { border-color: var(--brand-400); background: var(--brand-50); }
+.acc-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.acc-btn-primary { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+.acc-btn-primary:hover:not(:disabled) { background: var(--brand-900); border-color: var(--brand-900); }
+.acc-btn-danger { color: var(--state-off-fg); }
+.acc-btn-danger:hover:not(:disabled) { border-color: var(--state-off-fg); background: var(--state-off-bg); }
+.acc-btn-sm { min-height: 30px; padding: 0 10px; font-size: 12.5px; }
+
+.acc-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--ink-700); font-weight: 500; }
+.acc-field input, .acc-field select, .acc-field textarea,
+.acc-input, .acc-select {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1.5px solid #d5ddd9;
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  color: var(--ink-900);
+  font: inherit;
+  font-size: 14px;
+}
+.acc-field textarea { min-height: 110px; resize: vertical; font-family: Consolas, 'Courier New', monospace; font-size: 13px; }
+.acc-field input:focus, .acc-field select:focus, .acc-field textarea:focus,
+.acc-input:focus, .acc-select:focus {
+  outline: none;
+  border-color: var(--brand-600);
+  box-shadow: 0 0 0 3px rgba(var(--brand-500-rgb), 0.18);
+}
+.acc-input-sm, .acc-select-sm { min-height: 34px; padding: 5px 10px; font-size: 13.5px; }
+
+.pw-wrap { position: relative; display: block; }
+.pw-wrap input { padding-right: 64px; }
+.pw-toggle {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  border: none; background: transparent; color: var(--brand-700);
+  font-size: 12.5px; font-weight: 600; cursor: pointer; padding: 6px 8px; border-radius: 6px;
+}
+.pw-toggle:hover { background: var(--brand-50); }
+
+.acc-hint { font-size: 12.5px; color: var(--ink-500); }
+.acc-error { font-size: 13px; color: var(--state-off-fg); background: var(--state-off-bg); padding: 8px 12px; border-radius: var(--radius-sm); }
+.acc-error[hidden] { display: none; }
+
+/* ---------- Trang đăng nhập ---------- */
+body.login-page {
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  background:
+    radial-gradient(60% 60% at 15% 10%, rgba(var(--brand-300-rgb), 0.35), transparent 70%),
+    radial-gradient(50% 50% at 90% 90%, rgba(var(--brand-500-rgb), 0.22), transparent 70%),
+    var(--bg-page);
+}
+.login-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--bg-surface);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lift);
+  padding: 32px 30px 26px;
+}
+.login-brand { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+.login-brand img {
+  width: 46px; height: 46px; object-fit: contain; padding: 5px;
+  border-radius: 12px; background: var(--brand-50); border: 1.5px solid var(--brand-100);
+}
+.login-brand-name { font-family: 'Manrope', 'Segoe UI', sans-serif; font-weight: 800; font-size: 18px; color: var(--brand-900); }
+.login-brand-sub { font-size: 11px; letter-spacing: 0.12em; color: var(--ink-500); font-weight: 600; }
+.login-title { font-size: 22px; font-weight: 800; color: var(--ink-900); }
+.login-sub { font-size: 13.5px; color: var(--ink-500); margin: 4px 0 20px; }
+#loginForm { display: flex; flex-direction: column; gap: 14px; }
+.login-error { font-size: 13px; color: var(--state-off-fg); background: var(--state-off-bg); padding: 9px 12px; border-radius: var(--radius-sm); }
+.login-error[hidden] { display: none; }
+.login-submit { min-height: 44px; font-size: 15px; margin-top: 4px; }
+.login-foot { margin-top: 18px; font-size: 12.5px; color: var(--ink-500); text-align: center; }
+
+/* ---------- Khu vực tài khoản trên topbar ---------- */
+.account-area { position: relative; display: flex; align-items: center; gap: 10px; }
+.role-pill {
+  font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px;
+  background: var(--brand-100); color: var(--brand-700);
+}
+.role-pill.is-user { background: var(--state-check-bg); color: var(--ink-700); }
+.account-btn {
+  display: flex; align-items: center; gap: 8px;
+  padding: 4px 10px 4px 4px; border-radius: 999px;
+  border: 1.5px solid var(--brand-100); background: var(--bg-surface); cursor: pointer;
+  color: var(--ink-900);
+}
+.account-btn:hover, .account-btn[aria-expanded="true"] { border-color: var(--brand-600); }
+.account-btn .menu-icon { font-size: 17px; line-height: 1; }
+.avatar {
+  width: 32px; height: 32px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--brand-100); color: var(--brand-700);
+  font-size: 12.5px; font-weight: 800; flex-shrink: 0;
+}
+.avatar-lg { width: 42px; height: 42px; font-size: 14px; }
+
+.account-menu {
+  position: absolute; right: 0; top: calc(100% + 8px); z-index: 200;
+  width: 270px; background: var(--bg-surface);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-lift);
+  border: 1px solid #e3e9e6; padding: 6px 0; overflow: hidden;
+}
+.account-menu[hidden] { display: none; }
+.account-menu-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px 14px; border-bottom: 1px solid #e3e9e6; }
+.account-menu-name { font-weight: 700; font-size: 14.5px; }
+.account-menu-meta { font-size: 12px; color: var(--ink-500); margin-top: 2px; }
+.account-menu-item {
+  display: block; width: 100%; text-align: left; border: none; background: none;
+  padding: 11px 18px; font-size: 14px; color: var(--ink-900); cursor: pointer;
+}
+.account-menu-item:hover, .account-menu-item:focus-visible { background: var(--brand-50); outline: none; }
+.account-menu-item.is-danger { color: var(--state-off-fg); }
+.account-menu-sep { height: 1px; background: #e3e9e6; margin: 6px 0; }
+
+/* ---------- Hộp thoại (dialog) ---------- */
+.acc-dialog {
+  border: none; padding: 0; border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lift); color: var(--ink-900);
+  width: min(460px, calc(100vw - 32px)); max-height: calc(100vh - 40px);
+  margin: auto; /* căn giữa */
+}
+.acc-dialog.is-wide { width: min(1180px, calc(100vw - 32px)); }
+.acc-dialog.is-medium { width: min(760px, calc(100vw - 32px)); }
+.acc-dialog::backdrop { background: rgba(10, 25, 20, 0.45); }
+.acc-dialog[open] { display: flex; flex-direction: column; }
+.acc-dialog-head {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 16px 20px; border-bottom: 1px solid #e3e9e6; flex-shrink: 0;
+}
+.acc-dialog-title { font-family: 'Manrope', 'Segoe UI', sans-serif; font-size: 17px; font-weight: 800; }
+.acc-dialog-head-actions { display: flex; gap: 8px; }
+.acc-dialog-body { padding: 16px 20px 20px; overflow: auto; display: flex; flex-direction: column; gap: 14px; }
+.acc-dialog-foot { display: flex; justify-content: flex-end; gap: 8px; }
+.acc-section-title { font-size: 14.5px; font-weight: 700; color: var(--brand-700); }
+
+/* ---------- Bảng ---------- */
+.acc-table-wrap { border: 1px solid #dfe6e3; border-radius: var(--radius-sm); overflow: auto; max-height: 360px; }
+.acc-table-wrap.is-tall { max-height: 52vh; }
+.acc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.acc-table th {
+  position: sticky; top: 0; z-index: 1;
+  background: #f1f5f3; text-align: left; font-weight: 600; color: var(--ink-700);
+  padding: 10px 12px; white-space: nowrap; border-bottom: 1px solid #dfe6e3;
+}
+.acc-table td { padding: 8px 12px; border-bottom: 1px solid #edf1ef; vertical-align: middle; }
+.acc-table tr:last-child td { border-bottom: none; }
+.acc-table tr.is-current td { background: var(--brand-50); }
+.acc-table .mono { font-family: Consolas, 'Courier New', monospace; font-size: 13px; }
+.acc-table .detail { font-family: Consolas, 'Courier New', monospace; font-size: 12.5px; color: var(--ink-700); max-width: 460px; word-break: break-word; }
+.acc-table .nowrap { white-space: nowrap; }
+.acc-table .empty { text-align: center; color: var(--ink-500); padding: 24px; }
+.acc-actions { display: flex; gap: 6px; flex-wrap: nowrap; }
+.acc-table .acc-input-sm { min-width: 170px; }
+.you-tag { font-size: 11px; color: var(--brand-700); font-weight: 700; margin-left: 6px; }
+
+/* ---------- Badge ---------- */
+.acc-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; white-space: nowrap; margin: 1px 4px 1px 0;
+}
+.acc-badge.ok { background: var(--state-online-bg); color: var(--state-online-fg); }
+.acc-badge.warn { background: var(--state-warn-bg); color: var(--state-warn-fg); }
+.acc-badge.danger { background: var(--state-off-bg); color: var(--state-off-fg); }
+.acc-badge.info { background: var(--brand-100); color: var(--brand-700); }
+.acc-badge.neutral { background: var(--state-check-bg); color: var(--ink-700); }
+
+/* ---------- Form thêm người dùng ---------- */
+.acc-add-grid {
+  display: grid; gap: 10px; align-items: end;
+  grid-template-columns: 150px minmax(180px, 1fr) 140px minmax(220px, 1.2fr) auto;
+}
+.acc-inline { display: flex; gap: 6px; }
+.acc-inline input { flex: 1; min-width: 0; }
+.acc-details { border: 1px solid #dfe6e3; border-radius: var(--radius-sm); padding: 10px 14px; }
+.acc-details summary { cursor: pointer; font-weight: 600; font-size: 14px; }
+.acc-details[open] summary { margin-bottom: 12px; }
+.acc-details-body { display: flex; flex-direction: column; gap: 10px; }
+
+/* ---------- Lọc nhật ký ---------- */
+.acc-filter-grid {
+  display: grid; gap: 10px; align-items: end;
+  grid-template-columns: 130px 180px 150px 150px minmax(160px, 1fr) auto;
+}
+.acc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.acc-chip {
+  border: 1.5px solid #d5ddd9; background: var(--bg-surface); color: var(--ink-900);
+  padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 500; cursor: pointer;
+}
+.acc-chip:hover { border-color: var(--brand-400); }
+.acc-chip.active { background: var(--brand-700); border-color: var(--brand-700); color: #fff; }
+
+/* ---------- Thẻ thống kê (Tình trạng hệ thống) ---------- */
+.acc-stats { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
+.acc-stat { border: 1px solid #dfe6e3; border-radius: var(--radius-sm); padding: 12px 14px; }
+.acc-stat-label { font-size: 12px; color: var(--ink-500); font-weight: 600; }
+.acc-stat-value { font-size: 20px; font-weight: 800; margin-top: 2px; font-variant-numeric: tabular-nums; }
+.acc-stat-sub { font-size: 12px; color: var(--ink-500); margin-top: 2px; word-break: break-word; }
+.acc-kv { display: grid; grid-template-columns: 170px 1fr; gap: 6px 14px; font-size: 13.5px; }
+.acc-kv dt { color: var(--ink-500); }
+.acc-kv dd { font-weight: 500; word-break: break-word; }
+
+/* ---------- Thông báo nhanh ---------- */
+.acc-toast-host {
+  position: fixed; right: 20px; bottom: 20px; z-index: 10000;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+.acc-toast {
+  pointer-events: auto; max-width: 360px;
+  padding: 10px 16px; border-radius: var(--radius-sm); box-shadow: var(--shadow-lift);
+  background: var(--ink-900); color: #fff; font-size: 13.5px;
+  animation: acc-toast-in 0.25s var(--ease);
+}
+.acc-toast.is-error { background: var(--state-off-fg); }
+@keyframes acc-toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* ---------- Bảng kết quả mật khẩu (thêm nhiều / đặt lại) ---------- */
+.acc-secret {
+  font-family: Consolas, 'Courier New', monospace; font-size: 15px; font-weight: 700;
+  background: var(--brand-50); border: 1.5px dashed var(--brand-300);
+  padding: 8px 12px; border-radius: var(--radius-sm); user-select: all;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 980px) {
+  .acc-add-grid, .acc-filter-grid { grid-template-columns: 1fr 1fr; }
+  .account-area { justify-content: flex-end; }
+}
+@media (max-width: 560px) {
+  .acc-add-grid, .acc-filter-grid { grid-template-columns: 1fr; }
+  .acc-kv { grid-template-columns: 1fr; }
+  .acc-dialog-head { flex-wrap: wrap; }
+}

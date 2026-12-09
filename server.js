@@ -1,17 +1,48 @@
-const express = require('express');
 const path = require('path');
+
+// Nạp biến môi trường từ file .env (DB_PASSWORD, ...) — phải chạy TRƯỚC khi require các module bên dưới
+try {
+  process.loadEnvFile(path.join(__dirname, '.env'));
+} catch {
+  console.warn('[Config] Không tìm thấy file .env — hãy copy env.example thành .env và điền mật khẩu DB');
+}
+
+const express = require('express');
 const axios = require('axios');
+const db = require('./src/db');
+const auth = require('./src/auth');
+const authRoutes = require('./src/routes/auth');
+const createAdminRouter = require('./src/routes/admin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 // ============ Middleware ============
-app.use(express.json());
+app.disable('x-powered-by');
+app.use(express.json({ limit: '200kb' }));
 
-// Static assets
+// --- Tài nguyên công khai (trang đăng nhập cần dùng) ---
 app.use('/css', express.static(path.join(__dirname, 'public/css')));
-app.use('/js', express.static(path.join(__dirname, 'public/js')));
 app.use('/img', express.static(path.join(__dirname, 'public/img')));
+app.use('/auth', express.static(path.join(__dirname, 'public/auth')));
+app.get('/js/theme.js', (req, res) => res.sendFile(path.join(__dirname, 'public/js/theme.js')));
+
+// --- Đọc phiên đăng nhập từ cookie cho mọi request phía sau ---
+app.use(auth.attachAuth);
+
+// --- Trang đăng nhập ---
+app.get('/login', (req, res) => {
+  if (req.auth) return res.redirect('/');
+  res.setHeader('Cache-Control', 'no-store');
+  res.sendFile(path.join(__dirname, 'public/login.html'));
+});
+
+// --- API đăng nhập / đăng xuất / đổi mật khẩu ---
+app.use('/api/auth', authRoutes);
+
+// --- Từ đây trở xuống: BẮT BUỘC đăng nhập ---
+app.use('/js', auth.requireAuth, express.static(path.join(__dirname, 'public/js')));
+app.use('/api', auth.requireAuth, auth.requirePasswordChanged);
 
 // ============ API kiểm tra trạng thái Camera ============
 // Toàn bộ camera được khai báo tập trung tại đây thay vì lặp lại code cho từng route.
@@ -115,11 +146,64 @@ app.get('/api/ping', async (req, res) => {
   }
 });
 
-// ============ Trang chủ ============
-app.get('/', (req, res) => {
+// ============ API quản trị (chỉ admin) ============
+app.use('/api/admin', createAdminRouter({ cameraCount: cameras.length }));
+
+// API không tồn tại
+app.use('/api', (req, res) => res.status(404).json({ message: 'API không tồn tại' }));
+
+// ============ Trang chủ (cần đăng nhập) ============
+app.get(['/', '/index.html'], auth.requireAuth, (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   res.sendFile(path.join(__dirname, 'public/index.html'));
 });
 
+// ============ Xử lý lỗi chung ============
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  console.error(`[Lỗi] ${req.method} ${req.originalUrl}:`, err.message);
+  if (res.headersSent) return;
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ message: 'Dữ liệu gửi lên không hợp lệ' });
+  res.status(500).json({ message: 'Lỗi máy chủ, vui lòng thử lại' });
+});
+
+// ============ Khởi động ============
+// Server luôn chạy; nếu chưa kết nối được DB thì tự thử lại mỗi 15 giây.
+async function connectDatabase() {
+  try {
+    await db.initDatabase();
+    startCleanupJob();
+  } catch (err) {
+    console.error(`[DB] Không kết nối được database: ${err.message}. Thử lại sau 15 giây...`);
+    setTimeout(connectDatabase, 15000);
+  }
+}
+
+// Dọn dữ liệu cũ mỗi 6 tiếng: phiên đã hết hạn > 30 ngày, nhật ký quá LOG_RETENTION_DAYS ngày.
+function startCleanupJob() {
+  const retentionDays = Number(process.env.LOG_RETENTION_DAYS || 365);
+  const run = async () => {
+    try {
+      await db.query(
+        `DELETE FROM sessions
+          WHERE (revoked_at IS NOT NULL AND revoked_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY))
+             OR expires_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL 30 DAY)`
+      );
+      if (retentionDays > 0) {
+        await db.query(
+          'DELETE FROM activity_logs WHERE created_at < DATE_SUB(UTC_TIMESTAMP(), INTERVAL ? DAY)',
+          [retentionDays]
+        );
+      }
+    } catch (err) {
+      console.error('[Cleanup]', err.message);
+    }
+  };
+  run();
+  setInterval(run, 6 * 60 * 60 * 1000).unref();
+}
+
 app.listen(PORT, () => {
   console.log(`TE-NAS Web Server đang chạy tại http://localhost:${PORT}`);
+  connectDatabase();
 });
